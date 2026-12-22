@@ -1,0 +1,75 @@
+# Число из чисел: настройки и задачи игры
+title: Число из чисел
+language: ru
+description: Составьте выражение из трёх чисел со знаками + − ×, равное цели. Умножение считается раньше сложения.
+
+settings:
+  rounds: 5          # задач за одну игру
+  numbers_per_task: 3
+  operators: ["+", "−", "×"]
+  target_min: 5
+  target_max: 40
+  timer: false
+  theme: auto        # auto, light или dark
+
+puzzles:
+  - target: 25
+    numbers: [9, 8, 8]
+    solution: "9 + 8 + 8"
+  - target: 21
+    numbers: [9, 2, 6]
+    solution: "9 + 2 × 6"
+  - target: 12
+    numbers: [4, 3, 1]
+    solution: "4 × 3 × 1"
+  - target: 36
+    numbers: [5, 9, 9]
+    solution: "5 × 9 − 9"
+  - target: 7
+    numbers: [8, 9, 8]
+    solution: "8 − 9 + 8"
+  - target: 32
+    numbers: [5, 8, 8]
+    solution: "5 × 8 − 8"
+  - target: 6
+    numbers: [9, 5, 8]
+    solution: "9 + 5 − 8"
+  - target: 15
+    numbers: [9, 2, 4]
+    solution: "9 + 2 + 4"
+  - target: 7
+    numbers: [3, 9, 5]
+    solution: "3 + 9 − 5"
+  - target: 10
+    numbers: [1, 2, 7]
+    solution: "1 + 2 + 7"
+  - target: 12
+    numbers: [6, 6, 1]
+    solution: "6 + 6 × 1"
+  - target: 18
+    numbers: [2, 9, 7]
+    solution: "2 + 9 + 7"
+  - target: 12
+    numbers: [4, 8, 1]
+    solution: "4 + 8 × 1"
+  - target: 22
+    numbers: [9, 4, 9]
+    solution: "9 + 4 + 9"
+  - target: 12
+    numbers: [7, 2, 7]
+    solution: "7 − 2 + 7"
+  - target: 16
+    numbers: [9, 5, 2]
+    solution: "9 + 5 + 2"
+  - target: 13
+    numbers: [7, 9, 3]
+    solution: "7 + 9 − 3"
+  - target: 11
+    numbers: [5, 9, 3]
+    solution: "5 + 9 − 3"
+  - target: 23
+    numbers: [2, 7, 3]
+    solution: "2 + 7 × 3"
+  - target: 18
+    numbers: [1, 6, 3]
+    solution: "1 × 6 × 3"
