@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Число из чисел: просто</title>
+<meta name="claude:search" content="Очень простая математическая игра для телефона: даны три числа и цель, нужно составить выражение со знаками плюс, минус и умножить, чтобы получить цель. Без таймера и скобок, пять задач за игру, звёзды за решения и личный рекорд. Лёгкая головоломка на счёт в уме.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f8a5f">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,700;12..96,800&display=swap">
+<style>
+:root{--bg:#f3f7f2;--ink:#12261c;--muted:#52695c;--card:#fff;--line:#cfe0d3;--accent:#0f8a5f;--accent-ink:#fff;--warn:#c2410c;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1a14;--ink:#e7f5ec;--muted:#9bb8a7;--card:#16271e;--line:#28402f;--accent:#3ddc97;--accent-ink:#0e1a14;--warn:#ffa36b;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e1a14;--ink:#e7f5ec;--muted:#9bb8a7;--card:#16271e;--line:#28402f;--accent:#3ddc97;--accent-ink:#0e1a14;--warn:#ffa36b;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Bricolage Grotesque",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.45}
+main{max-width:480px;margin:0 auto;padding:16px 14px 40px}
+h1{font-size:clamp(28px,8vw,38px);line-height:1.05;margin:0 0 8px;font-weight:800;letter-spacing:-.02em}
+p{margin:0 0 14px;color:var(--muted)}
+.panel{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:18px}
+.hidden{display:none!important}
+button{font:inherit;font-weight:700;cursor:pointer;border-radius:12px;border:2px solid var(--ink);padding:14px;background:transparent;color:var(--ink);touch-action:manipulation;user-select:none;-webkit-user-select:none}
+button.main{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+button:disabled{opacity:.35;cursor:not-allowed}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.top button{padding:6px 12px;font-size:14px}
+.target{text-align:center;margin-bottom:14px}
+.target small{display:block;color:var(--muted);font-weight:700}
+.target b{display:block;font-size:clamp(72px,24vw,110px);line-height:1;font-weight:800;letter-spacing:-.03em}
+.tiles,.ops{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}
+.tiles button{font-size:32px;font-weight:800;padding:18px 0;border-width:3px}
+.ops button{font-size:28px;padding:12px 0}
+.expr{min-height:64px;border:2px dashed var(--line);border-radius:14px;padding:12px;font-size:26px;font-weight:700;display:flex;align-items:center;margin-bottom:8px;overflow-wrap:anywhere}
+.expr:empty::before{content:"Нажимайте числа и знаки";color:var(--muted);font-size:16px;font-weight:400}
+.row{display:flex;gap:8px;margin:0 0 10px}
+.row button{flex:1}
+#msg{min-height:1.5em;margin:0 0 10px;font-weight:700;color:var(--muted)}
+#msg.ok{color:var(--accent)}#msg.bad{color:var(--warn)}
+.big{font-size:clamp(56px,18vw,90px);font-weight:800;line-height:1}
+</style>
+</head>
+<body>
+<main>
+<div class="top"><strong>Число из чисел</strong><div><button id="xmlb" type="button" aria-label="Загрузить задачи из XML">Задачи XML</button> <button id="theme" type="button" aria-label="Сменить тему">Тема</button><input id="xmlf" type="file" accept=".xml,text/xml,application/xml" class="hidden"></div></div>
+
+<section id="play" class="panel">
+<p id="rd" style="margin-bottom:6px;font-weight:700">Задача 1 из 5</p>
+<div class="target"><small>Получите число</small><b id="tg">0</b></div>
+<div class="tiles" id="tiles" role="group" aria-label="Числа"></div>
+<div class="ops" role="group" aria-label="Знаки">
+<button type="button" data-o="+">+</button><button type="button" data-o="−">−</button><button type="button" data-o="×">×</button>
+</div>
+<div class="expr" id="expr" aria-live="polite"></div>
+<p id="msg" role="status"></p>
+<div class="row"><button id="bk" type="button">Стереть</button><button id="clr" type="button">Очистить</button></div>
+<div class="row"><button id="chk" class="main" type="button">Проверить</button><button id="show" type="button">Показать ответ</button></div>
+<button id="next" class="main hidden" type="button" style="width:100%">Дальше</button>
+</section>
+
+<section id="end" class="panel hidden">
+<p style="margin:0">Игра окончена. Вы решили:</p>
+<div class="big" id="score">0</div>
+<h1 id="rank" style="margin-top:8px"></h1>
+<p id="sum"></p>
+<button id="again" class="main" type="button" style="width:100%">Сыграть ещё</button>
+</section>
+</main>
+
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)},KEY="math-simple-best",ROUNDS=5;
+var round=0,score=0,best=0,puz,toks,used,locked,helped,bank=[],bi=0;
+function load(){try{best=parseInt(localStorage.getItem(KEY)||"0",10)||0}catch(e){best=0}}
+function save(){try{localStorage.setItem(KEY,String(best))}catch(e){}}
+function rnd(n){return Math.floor(Math.random()*n)}
+function evalT(ts){
+var p=0;
+function pk(){return ts[p]}
+function ex(){var v=tm();while(pk()&&(pk().s==="+"||pk().s==="−")){var o=ts[p++].s,r=tm();v=o==="+"?v+r:v-r}return v}
+function tm(){var v=fc();while(pk()&&pk().s==="×"){p++;v=v*fc()}return v}
+function fc(){var t=pk();if(t&&t.k==="n"){p++;return t.v}return NaN}
+var v=ex();return p===ts.length?v:NaN}
+function gen(){
+if(bank.length){return bank[bi++%bank.length]}
+for(var k=0;k<500;k++){
+var n=[1+rnd(9),1+rnd(9),1+rnd(9)],o=[["+","−","×"][rnd(3)],["+","−","×"][rnd(3)]];
+var ts=[{k:"n",s:"",v:n[0]},{k:"o",s:o[0]},{k:"n",s:"",v:n[1]},{k:"o",s:o[1]},{k:"n",s:"",v:n[2]}];
+var v=evalT(ts);
+if(v>=5&&v<=40&&n.indexOf(v)<0)return{nums:n,target:v,sol:n[0]+" "+o[0]+" "+n[1]+" "+o[1]+" "+n[2]}}
+return{nums:[2,3,4],target:14,sol:"2 + 3 × 4"}}
+function say(t,c){$("msg").textContent=t;$("msg").className=c||""}
+function draw(){
+$("expr").textContent=toks.map(function(t){return t.s}).join(" ");
+Array.prototype.forEach.call($("tiles").children,function(b,i){b.disabled=used[i]||locked});
+Array.prototype.forEach.call(document.querySelectorAll(".ops button,#bk,#clr,#chk,#show"),function(b){b.disabled=locked})}
+function start(){round=0;score=0;$("end").classList.add("hidden");$("play").classList.remove("hidden");next()}
+function next(){
+puz=gen();toks=[];used=[false,false,false];locked=false;helped=false;
+$("rd").textContent="Задача "+(round+1)+" из "+ROUNDS;$("tg").textContent=puz.target;
+var tl=$("tiles");tl.innerHTML="";
+puz.nums.forEach(function(n,i){var b=document.createElement("button");b.type="button";b.textContent=n;
+b.addEventListener("click",function(){if(locked||used[i])return;used[i]=true;toks.push({k:"n",s:String(n),v:n,i:i});draw()});tl.appendChild(b)});
+$("next").classList.add("hidden");$("chk").parentNode.classList.remove("hidden");
+say("");draw()}
+function finishRound(ok){
+locked=true;
+if(ok){score++;say("Верно! Молодец.","ok")}else say("Так можно: "+puz.sol+" = "+puz.target,"bad");
+$("chk").parentNode.classList.add("hidden");
+$("next").textContent=round+1>=ROUNDS?"Результат":"Дальше";$("next").classList.remove("hidden");draw()}
+$("chk").addEventListener("click",function(){
+if(locked)return;
+if(!toks.length){say("Сначала нажмите на числа и знаки.","bad");return}
+var v=evalT(toks);
+if(isNaN(v)){say("Выражение неполное: числа и знаки должны чередоваться.","bad");return}
+if(v===puz.target)finishRound(true);
+else say("Получилось "+v+", а нужно "+puz.target+". Попробуйте ещё.","bad")});
+$("show").addEventListener("click",function(){if(!locked)finishRound(false)});
+$("next").addEventListener("click",function(){
+round++;
+if(round>=ROUNDS){
+var rec=score>best;if(rec){best=score;save()}
+$("score").textContent=score+" из "+ROUNDS;
+$("rank").textContent=score===5?"Отлично!":score>=3?"Хорошо!":"Потренируйтесь ещё";
+$("sum").textContent=rec?"Это новый рекорд!":"Рекорд: "+best+" из "+ROUNDS+".";
+$("play").classList.add("hidden");$("end").classList.remove("hidden")}
+else next()});
+$("bk").addEventListener("click",function(){if(locked)return;var t=toks.pop();if(t&&t.k==="n")used[t.i]=false;say("");draw()});
+$("clr").addEventListener("click",function(){if(locked)return;while(toks.length){var t=toks.pop();if(t.k==="n")used[t.i]=false}say("");draw()});
+Array.prototype.forEach.call(document.querySelectorAll("[data-o]"),function(b){
+b.addEventListener("click",function(){if(locked)return;toks.push({k:"o",s:b.getAttribute("data-o")});draw()})});
+$("xmlb").addEventListener("click",function(){$("xmlf").click()});
+$("xmlf").addEventListener("change",function(){
+var f=$("xmlf").files[0];if(!f)return;
+var r=new FileReader();
+r.onload=function(){
+var doc=new DOMParser().parseFromString(r.result,"application/xml"),list=[];
+if(!doc.querySelector("parsererror")){
+Array.prototype.forEach.call(doc.querySelectorAll("puzzle"),function(p){
+var nums=Array.prototype.map.call(p.querySelectorAll("n"),function(n){return parseInt(n.textContent,10)});
+var t=parseInt(p.getAttribute("target"),10),s=p.querySelector("solution");
+if(nums.length===3&&!isNaN(t)&&nums.every(function(x){return !isNaN(x)}))list.push({nums:nums,target:t,sol:s?s.textContent.trim():"?"})})}
+if(list.length){bank=list;bi=0;start();say("Загружено задач из XML: "+list.length)}
+else{say("Не удалось прочитать XML. Нужны задачи с тремя числами.","bad")}
+$("xmlf").value=""};
+r.readAsText(f,"UTF-8")});
+$("again").addEventListener("click",start);
+$("theme").addEventListener("click",function(){
+var r=document.documentElement,dark=r.getAttribute("data-theme")==="dark"||(!r.getAttribute("data-theme")&&window.matchMedia("(prefers-color-scheme: dark)").matches);
+r.setAttribute("data-theme",dark?"light":"dark")});
+load();start();
+})();
+</script>
+</body>
+</html>
